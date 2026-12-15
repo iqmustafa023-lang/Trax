@@ -1,0 +1,31 @@
+"""Fixed settings and numbers for Trax.
+
+Every "magic number" lives here with a name and a comment, so nobody has to
+guess what a 14 or a 5 means when they read the code.
+"""
+
+# --- Database ---------------------------------------------------------------
+DB_PATH = "trax.db"
+
+# --- Web server -------------------------------------------------------------
+HOST = "127.0.0.1"
+PORT = 8000
+
+# --- External chess APIs ----------------------------------------------------
+SUPPORTED_PLATFORMS = ["chesscom", "lichess"]
+# NFR-02: give up on a slow chess API after 5 seconds.
+API_TIMEOUT_SECONDS = 5
+# NFR-06: at most 1 request per second to Chess.com / Lichess.
+SECONDS_BETWEEN_API_REQUESTS = 1
+
+# --- Stockfish --------------------------------------------------------------
+# NFR-04: Stockfish looks 14 half-moves ahead, so one game finishes in ~15 s.
+STOCKFISH_DEPTH = 14
+
+# --- Caching ----------------------------------------------------------------
+# US-13: a saved profile older than 24 hours counts as "stale".
+STALE_AFTER_HOURS = 24
+
+# --- Display ----------------------------------------------------------------
+# How many recent games the dashboard shows.
+RECENT_GAMES_LIMIT = 20
