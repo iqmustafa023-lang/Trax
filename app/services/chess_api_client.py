@@ -151,6 +151,14 @@ def get_player_name(side):
     return "Anonymous"
 
 
+def get_my_colour(game, username):
+    """Return "white" or "black": the colour that `username` played in this game."""
+    white_name = get_player_name(game["players"]["white"])
+    if white_name.lower() == username.lower():
+        return "white"
+    return "black"
+
+
 def lichess_result(game, username):
     """Return "win", "loss" or "draw" from the point of view of `username`.
 
@@ -160,13 +168,7 @@ def lichess_result(game, username):
     if "winner" not in game:
         return "draw"
 
-    white_name = get_player_name(game["players"]["white"])
-    if white_name.lower() == username.lower():
-        my_colour = "white"
-    else:
-        my_colour = "black"
-
-    if game["winner"] == my_colour:
+    if game["winner"] == get_my_colour(game, username):
         return "win"
     return "loss"
 
@@ -174,6 +176,7 @@ def lichess_result(game, username):
 def convert_lichess_game(game, username):
     """Turn one Lichess game into a match dictionary (see docs/DATA_SHAPES.md)."""
     players = game["players"]
+    my_side = players[get_my_colour(game, username)]
     return {
         "game_id": game["id"],
         "white": get_player_name(players["white"]),
@@ -183,6 +186,8 @@ def convert_lichess_game(game, username):
         "played_at": ms_to_text(game["createdAt"]),
         "pgn": game.get("pgn"),
         "eco_code": game.get("opening", {}).get("eco"),
+        # Our player's rating in this game (the trends page, US-04, draws these).
+        "player_rating": my_side.get("rating"),
     }
 
 

@@ -137,6 +137,22 @@ def test_result_is_draw_when_nobody_won():
     assert chess_api_client.lichess_result(drawn_game, "alice") == "draw"
 
 
+def test_player_rating_belongs_to_our_player_not_the_opponent():
+    as_black = chess_api_client.convert_lichess_game(LICHESS_GAME, "bob")
+
+    assert as_black["player_rating"] == 1843
+
+
+def test_player_rating_is_none_when_lichess_sends_no_rating():
+    game = dict(LICHESS_GAME)
+    game["players"] = {
+        "white": {"user": {"name": "Alice", "id": "alice"}},  # no "rating" key
+        "black": LICHESS_GAME["players"]["black"],
+    }
+
+    assert chess_api_client.convert_lichess_game(game, "alice")["player_rating"] is None
+
+
 def test_convert_game_fills_every_field():
     match = chess_api_client.convert_lichess_game(LICHESS_GAME, "alice")
 
@@ -148,6 +164,7 @@ def test_convert_game_fills_every_field():
     assert match["played_at"] == "2023-11-14T22:13:20+00:00"
     assert match["eco_code"] == "C50"
     assert match["pgn"] == "1. e4 e5 2. Nf3 Nc6"
+    assert match["player_rating"] == 1850  # Alice's rating, not Bob's
 
 
 def test_unfinished_games_are_skipped(monkeypatch):
