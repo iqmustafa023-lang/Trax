@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="card">
+    <h1>Game analysis</h1>
+    <p>Game number {{ match_id }}</p>
+  </div>
+
+  {% if error %}
+    <div class="banner">{{ error }}</div>
+  {% endif %}
+
+  {% if analysis %}
+    <div class="card">
+      <h2>Accuracy</h2>
+      <p>{{ analysis.accuracy_pct }}%</p>
+    </div>
+    <div class="card">
+      <h2>Blunders</h2>
+      <p>{{ analysis.blunders }}</p>
+    </div>
+  {% endif %}
+
+  <p><a href="/">Back to home</a></p>
+{% endblock %}
