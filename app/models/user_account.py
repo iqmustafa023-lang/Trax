@@ -6,7 +6,9 @@ TODO for Nahel: write these functions. Passwords must be HASHED before saving
 (NFR-03) - never store or print the real password. The `users` and
 `linked_handles` tables already exist (see app/database.py).
 
-Suggested hashing: the `bcrypt` package (add it to requirements.txt in your PR).
+Hashing: use the `bcrypt` package (already in requirements.txt):
+    bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()   -> text to save
+    bcrypt.checkpw(password.encode(), saved_hash.encode())         -> True / False
 """
 
 

@@ -46,7 +46,9 @@ tests/           automated tests (pytest)
 docs/            data shapes, changes from Part A, AI-use log, meeting log
 ```
 
-Start by reading `docs/DATA_SHAPES.md` (the format of the data we pass around) and
+**Team: read `docs/TEAM_PLAN.md` first** (who does what, in which order, by when).
+
+Then read `docs/DATA_SHAPES.md` (the format of the data we pass around) and
 `CODING_STANDARD.md`.
 
 ## Who owns what
@@ -54,10 +56,10 @@ Start by reading `docs/DATA_SHAPES.md` (the format of the data we pass around) a
 | Member | Module | Stories |
 |---|---|---|
 | Mustafa M. | `services/chess_api_client.py`, search + sync page | US-01, US-07 |
-| Hassan | `models/match_record.py`, `models/sync_job.py` (example: `models/player_profile.py`) | US-01, US-10 |
+| Mustafa H. | `models/match_record.py`, `models/sync_job.py` (example: `models/player_profile.py`) | US-01 |
 | Nahel | `models/user_account.py`, `controllers/auth_controller.py` | US-08, US-06 |
 | Mohammed Ali | `services/stockfish_engine.py`, `models/game_analysis.py`, `controllers/analysis_controller.py` | US-02 |
-| Mustafa H. | compare and trends pages, templates in `views/` | US-03, US-04 |
+| Hassan | `controllers/compare_controller.py`, compare and trends templates in `views/` | US-03, US-04 |
 
 ## How to finish your part
 

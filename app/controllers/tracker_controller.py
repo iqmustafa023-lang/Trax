@@ -1,7 +1,7 @@
-"""TrackerController: the pages for searching, syncing, comparing and trends.
+"""TrackerController: the pages for searching and syncing a player.
 
-OWNERS: Mustafa M. (search + sync, US-01 / US-07)
-        Mustafa H. (compare + rating trends, US-03 / US-04)
+OWNER: Mustafa M.      Stories: US-01 (search), US-07 (API failure)
+(Compare and trends are in compare_controller.py, owned by Hassan)
 
 Each page is a function with a decorator, for example:
 
@@ -23,4 +23,3 @@ from fastapi import APIRouter
 router = APIRouter()
 
 # TODO (Mustafa M.): /search page   (US-01, US-07)
-# TODO (Mustafa H.): /compare page  (US-03)  and  /trends page (US-04)

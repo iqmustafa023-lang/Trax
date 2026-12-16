@@ -1,8 +1,8 @@
 """SyncJob: records the progress of one profile sync.
 
-OWNER: Hassan (data layer).      Stories: US-01, US-10 (retry a failed sync)
+OWNER: Mustafa H. (data layer).      Stories: US-01, US-10 (retry a failed sync)
 
-TODO for Hassan: write the three functions below, same pattern as player_profile.py.
+TODO for Mustafa H.: write the three functions below, same pattern as player_profile.py.
 
 A job moves through the states of the Part A state machine:
     Queued -> Fetching -> Saving -> Completed
@@ -25,7 +25,7 @@ def create_job(username, platform):
          in a variable called cursor and read cursor.lastrowid before closing).
       3. Commit, close, then return find_job(new_id).
     """
-    raise NotImplementedError("TODO (Hassan): write create_job - see the HINT above")
+    raise NotImplementedError("TODO (Mustafa H.): write create_job - see the HINT above")
 
 
 def find_job(job_id):
@@ -33,7 +33,7 @@ def find_job(job_id):
 
     HINT: SELECT * FROM sync_jobs WHERE id = ?  then .fetchone(), like find_cached().
     """
-    raise NotImplementedError("TODO (Hassan): write find_job - see the HINT above")
+    raise NotImplementedError("TODO (Mustafa H.): write find_job - see the HINT above")
 
 
 def update_status(job_id, status, error_message=None):
@@ -47,4 +47,4 @@ def update_status(job_id, status, error_message=None):
       2. UPDATE sync_jobs SET status = ?, error_message = ?, updated_at = ? WHERE id = ?
       3. Commit, close, return find_job(job_id).
     """
-    raise NotImplementedError("TODO (Hassan): write update_status - see the HINT above")
+    raise NotImplementedError("TODO (Mustafa H.): write update_status - see the HINT above")
