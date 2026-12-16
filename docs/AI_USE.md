@@ -12,3 +12,4 @@ This log feeds the AI-use note at the end of the report's References.
 
 | 2026-12-16 | Claude | Drafted the get_response helper, get_json and fetch_lichess_profile; Mustafa M. Drafted get_rating ran them against the real Lichess API, verified, and wrote the commit | app/services/chess_api_client.py, tests/test_chess_api_client.py | Mustafa M. |
 | 2026-12-16 | Claude | Drafted ndjson reading, game conversion, and fetch_lichess_games; found the User-Agent fix after the real API returned 404; Mustafa M.  win/loss/draw logic ; tested it on a real player and explained each function to Claude | app/services/chess_api_client.py, tests/test_chess_api_client.py | Mustafa M. |
+| 2026-12-16 | Claude | Wrote save_matches, find_matches, create_job, find_job and update_status with their tests, and explained each function in plain words | app/models/match_record.py, app/models/sync_job.py, tests/test_match_record.py, tests/test_sync_job.py | Mustafa H. |
