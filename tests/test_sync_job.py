@@ -1,4 +1,4 @@
-"""Tests for app/models/sync_job.py     OWNER: Hassan
+"""Tests for app/models/sync_job.py     OWNER: Mustafa H.
 
 Same rules as tests/test_match_record.py:
 delete the `pytestmark` line (and `import pytest`) once sync_job.py is written.
@@ -8,7 +8,7 @@ import pytest
 
 from app.models import sync_job
 
-pytestmark = pytest.mark.skip(reason="TODO (Hassan): delete when sync_job.py is done")
+pytestmark = pytest.mark.skip(reason="TODO (Mustafa H.): delete when sync_job.py is done")
 
 
 # ---- FINISHED EXAMPLE --------------------------------------------------------
@@ -19,7 +19,7 @@ def test_new_job_starts_as_queued(fresh_database):
     assert job["username"] == "alice"
 
 
-# ---- TODO: Hassan writes these 4 --------------------------------------------
+# ---- TODO: Mustafa H. writes these 4 --------------------------------------------
 # 1. test_update_status_changes_the_status
 #      create a job, call update_status(job["id"], "Completed")
 #      -> the returned job must have status "Completed"

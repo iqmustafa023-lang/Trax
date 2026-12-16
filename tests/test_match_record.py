@@ -1,4 +1,4 @@
-"""Tests for app/models/match_record.py     OWNER: Hassan
+"""Tests for app/models/match_record.py     OWNER: Mustafa H.
 
 HOW THIS FILE WORKS
   * The line `pytestmark = ...` below SKIPS every test in this file, because
@@ -13,7 +13,7 @@ import pytest
 
 from app.models import match_record
 
-pytestmark = pytest.mark.skip(reason="TODO (Hassan): delete when match_record.py is done")
+pytestmark = pytest.mark.skip(reason="TODO (Mustafa H.): delete when match_record.py is done")
 
 
 def make_match(game_id, played_at="2026-12-01T10:00:00+00:00"):
@@ -27,6 +27,7 @@ def make_match(game_id, played_at="2026-12-01T10:00:00+00:00"):
         "played_at": played_at,
         "pgn": "1. e4 e5",
         "eco_code": "C20",
+        "player_rating": 1500,
     }
 
 
@@ -39,7 +40,7 @@ def test_save_matches_returns_number_of_new_games(fresh_database):
     assert new_count == 2
 
 
-# ---- TODO: Hassan writes these 4 (one `def test_...` each) -------------------
+# ---- TODO: Mustafa H. writes these 4 (one `def test_...` each) -------------------
 # 1. test_saving_same_games_twice_saves_nothing_new
 #      save [make_match("g1")] twice -> the second call must return 0
 #

@@ -25,6 +25,7 @@ If you need to change a shape, tell the team and update this file in the same PR
 | `played_at` | ISO date text | `"2026-12-01T10:00:00+00:00"` |
 | `pgn` | text (the full game record) | `"1. e4 e5 ..."` |
 | `eco_code` | text or `None` | `"C50"` |
+| `player_rating` | number or `None`: the searched player's rating in that game (used by the trends page, US-04) | `1850` |
 
 ## What `ChessApiClient.fetch_stats` returns
 

@@ -21,6 +21,8 @@ SECONDS_BETWEEN_API_REQUESTS = 1
 # --- Stockfish --------------------------------------------------------------
 # NFR-04: Stockfish looks 14 half-moves ahead, so one game finishes in ~15 s.
 STOCKFISH_DEPTH = 14
+# Where the Stockfish program is. In Codespaces: sudo apt-get install -y stockfish
+STOCKFISH_PATH = "/usr/games/stockfish"
 
 # --- Caching ----------------------------------------------------------------
 # US-13: a saved profile older than 24 hours counts as "stale".

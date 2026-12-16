@@ -1,6 +1,6 @@
 """The SQLite database: opening a connection and creating the tables.
 
-OWNER: Hassan (data layer).
+OWNER: Mustafa H. (data layer).
 
 SQLite is a database stored in ONE ordinary file (trax.db). Python has it
 built in (the `sqlite3` module), so there is nothing extra to install.
@@ -96,6 +96,7 @@ def create_tables():
             played_at TEXT,
             pgn TEXT,
             eco_code TEXT,
+            player_rating INTEGER,
             UNIQUE (platform, game_id, username)
         )
         """

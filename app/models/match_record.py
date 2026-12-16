@@ -1,15 +1,16 @@
 """MatchRecord: saves and loads a player's games in the database.
 
-OWNER: Hassan (data layer).      Story: US-01 (recent match history)
+OWNER: Mustafa H. (data layer).      Story: US-01 (recent match history)
 
-TODO for Hassan: write the two functions below.
+TODO for Mustafa H.: write the two functions below.
 Copy the pattern from player_profile.py (open connection -> SQL -> commit -> close).
 Each function is about 10-15 lines. The HINT in each docstring tells you the steps.
 
 A match is a plain dictionary - see docs/DATA_SHAPES.md. Example:
     {"game_id": "abc123", "white": "alice", "black": "bob", "result": "win",
      "time_class": "blitz", "played_at": "2026-12-01T10:00:00+00:00",
-     "pgn": "1. e4 e5 ...", "eco_code": "C50"}
+     "pgn": "1. e4 e5 ...", "eco_code": "C50",
+     "player_rating": 1850}
 """
 
 from app import config
@@ -26,10 +27,12 @@ def save_matches(username, platform, matches):
       2. Loop over `matches`. For each match:
            a. SELECT id FROM matches WHERE platform = ? AND game_id = ? AND username = ?
            b. If .fetchone() is None -> INSERT the match and add 1 to new_count.
+              Columns: username, platform, game_id, white, black, result, time_class,
+              played_at, pgn, eco_code, player_rating  (use match.get("player_rating")).
       3. conn.commit(), conn.close(), return new_count.
       Remember: username.lower() like in player_profile.py.
     """
-    raise NotImplementedError("TODO (Hassan): write save_matches - see the HINT above")
+    raise NotImplementedError("TODO (Mustafa H.): write save_matches - see the HINT above")
 
 
 def find_matches(username, platform, limit=config.RECENT_GAMES_LIMIT):
@@ -42,4 +45,4 @@ def find_matches(username, platform, limit=config.RECENT_GAMES_LIMIT):
       ORDER BY played_at DESC LIMIT ?
       then use .fetchall() and turn every row into a dict:  [dict(row) for row in rows]
     """
-    raise NotImplementedError("TODO (Hassan): write find_matches - see the HINT above")
+    raise NotImplementedError("TODO (Mustafa H.): write find_matches - see the HINT above")

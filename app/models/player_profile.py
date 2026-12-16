@@ -1,6 +1,6 @@
 """PlayerProfile: saves and loads a player's profile in the database.
 
-OWNER: Hassan (data layer).
+OWNER: Mustafa H. (data layer).
 
 *** THIS FILE IS THE FINISHED EXAMPLE. ***
 Read it line by line before you start. match_record.py and sync_job.py use
