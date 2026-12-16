@@ -8,7 +8,7 @@ puts the real thing back.)
 
 import pytest
 import requests
-
+from app import config
 from app.services import chess_api_client
 
 # A cut-down copy of what Lichess really sends back for a player.
@@ -52,6 +52,19 @@ CHESSCOM_SAMPLE = {
         "record": {"win": 100, "loss": 60, "draw": 20},
     },
     "tactics": {"highest": {"rating": 2400}},
+}
+
+
+# A cut-down copy of one Chess.com game: Alice (white) beat Bob (black) when he resigned.
+CHESSCOM_GAME = {
+    "url": "https://www.chess.com/game/live/111",
+    "pgn": '[Event "Live Chess"]\n[ECO "B20"]\n\n1. e4 c5',
+    "time_class": "blitz",
+    "rules": "chess",
+    "rated": True,
+    "end_time": 1700000000,
+    "white": {"username": "Alice", "rating": 1850, "result": "win"},
+    "black": {"username": "Bob", "rating": 1843, "result": "resigned"},
 }
 
 
@@ -237,3 +250,96 @@ def test_chesscom_profile_has_the_shared_profile_shape(monkeypatch):
         "losses": 110,
         "draws": 30,
     }
+
+
+# ---- Chess.com games ---------------------------------------------------------
+@pytest.mark.parametrize("result_word, expected", [
+    ("win", "win"),
+    ("resigned", "loss"),
+    ("timeout", "loss"),
+    ("checkmated", "loss"),
+    ("agreed", "draw"),
+    ("stalemate", "draw"),
+])
+def test_chesscom_result_words(result_word, expected):
+    assert chess_api_client.chesscom_result({"result": result_word}) == expected
+
+
+def test_chesscom_side_is_found_whatever_the_capital_letters():
+    side = chess_api_client.get_chesscom_side(CHESSCOM_GAME, "bOB")
+
+    assert side["rating"] == 1843
+
+
+def test_pgn_header_is_read_and_missing_headers_are_none():
+    pgn = CHESSCOM_GAME["pgn"]
+
+    assert chess_api_client.get_pgn_header(pgn, "ECO") == "B20"
+    assert chess_api_client.get_pgn_header(pgn, "Opening") is None
+    assert chess_api_client.get_pgn_header(None, "ECO") is None
+
+
+def test_convert_chesscom_game_fills_every_field():
+    match = chess_api_client.convert_chesscom_game(CHESSCOM_GAME, "alice")
+
+    assert match == {
+        "game_id": "111",
+        "white": "Alice",
+        "black": "Bob",
+        "result": "win",
+        "time_class": "blitz",
+        "played_at": "2023-11-14T22:13:20+00:00",
+        "pgn": CHESSCOM_GAME["pgn"],
+        "eco_code": "B20",
+        "player_rating": 1850,
+    }
+
+
+def test_chesscom_loser_gets_loss_and_own_rating():
+    match = chess_api_client.convert_chesscom_game(CHESSCOM_GAME, "bob")
+
+    assert match["result"] == "loss"
+    assert match["player_rating"] == 1843
+
+
+def test_only_standard_rated_games_are_kept():
+    daily = dict(CHESSCOM_GAME, time_class="daily")
+    unrated = dict(CHESSCOM_GAME, rated=False)
+    chess960 = dict(CHESSCOM_GAME, rules="chess960")
+
+    assert chess_api_client.is_standard_rated_game(CHESSCOM_GAME) is True
+    assert chess_api_client.is_standard_rated_game(daily) is False
+    assert chess_api_client.is_standard_rated_game(unrated) is False
+    assert chess_api_client.is_standard_rated_game(chess960) is False
+
+
+def test_chesscom_games_come_newest_first_and_stop_at_the_limit(monkeypatch):
+    def game(number):
+        return dict(CHESSCOM_GAME, url="https://www.chess.com/game/live/" + str(number))
+
+    archives = {
+        "https://x/games/2026/10": {"games": [game(1), game(2)]},  # oldest first
+        "https://x/games/2026/11": {"games": [game(3), game(4)]},
+    }
+
+    def fake_get_json(url):
+        if url.endswith("/games/archives"):
+            return {"archives": list(archives)}  # oldest month first
+        return archives[url]
+
+    monkeypatch.setattr(chess_api_client, "get_json", fake_get_json)
+    monkeypatch.setattr(chess_api_client.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(config, "RECENT_GAMES_LIMIT", 3)
+
+    matches = chess_api_client.fetch_chesscom_games("alice")
+
+    assert [match["game_id"] for match in matches] == ["4", "3", "2"]
+
+
+def test_chesscom_player_with_no_archives_has_no_games(monkeypatch):
+    def fake_get_json(url):
+        return {"archives": []}
+
+    monkeypatch.setattr(chess_api_client, "get_json", fake_get_json)
+
+    assert chess_api_client.fetch_chesscom_games("alice") == []

@@ -15,12 +15,13 @@ PROGRESS
     [x] get_response / get_json / get_json_lines    download a URL, turn failures into our errors
     [x] fetch_lichess_profile    Lichess ratings and win/loss/draw totals
     [x] fetch_lichess_games      Lichess recent games
-    [x] fetch_chesscom_profile   TODO
-    [ ] fetch_chesscom_games     TODO
+    [x] fetch_chesscom_profile   Chess.com ratings and win/loss/draw totals
+    [x] fetch_chesscom_games     Chess.com recent games
     [ ] fetch_stats              TODO (picks the platform and joins profile + games)
 """
 
 import json
+import time
 from datetime import datetime, timezone
 
 import requests
@@ -32,6 +33,12 @@ CHESSCOM_API = "https://api.chess.com/pub"
 
 # The three time controls Trax shows (both websites use these names).
 TIME_CONTROLS = ["bullet", "blitz", "rapid"]
+
+# Chess.com results that mean the game was a draw. Every other result that is not
+# "win" ("checkmated", "resigned", "timeout", "abandoned"...) means that side lost.
+CHESSCOM_DRAW_RESULTS = [
+    "agreed", "repetition", "stalemate", "insufficient", "50move", "timevsinsufficient",
+]
 
 # Our "name tag". Lichess asks API users to include a way to contact them.
 USER_AGENT = "Trax-CSE301-student-project (contact: iqmustafa023-lang on GitHub)"
@@ -261,6 +268,94 @@ def fetch_chesscom_profile(username):
         "losses": totals["loss"],
         "draws": totals["draw"],
     }
+
+
+def get_pgn_header(pgn, name):
+    """Return one header from a PGN text, e.g. get_pgn_header(pgn, "ECO") -> "B20".
+
+    A PGN starts with lines like  [ECO "B20"].  Returns None if the header is missing.
+    """
+    if pgn is None:
+        return None
+    for line in pgn.splitlines():
+        if line.startswith("[" + name + ' "'):
+            return line.split('"')[1]
+    return None
+
+
+def get_chesscom_side(game, username):
+    """Return our player's half of a Chess.com game: game["white"] or game["black"]."""
+    if game["white"]["username"].lower() == username.lower():
+        return game["white"]
+    return game["black"]
+
+
+def chesscom_result(side):
+    """Return "win", "loss" or "draw" for one side of a Chess.com game.
+
+    Chess.com gives every side its own result word, e.g. "win", "resigned", "agreed".
+    """
+    if side["result"] == "win":
+        return "win"
+    if side["result"] in CHESSCOM_DRAW_RESULTS:
+        return "draw"
+    return "loss"
+
+
+def convert_chesscom_game(game, username):
+    """Turn one Chess.com game into a match dictionary (see docs/DATA_SHAPES.md)."""
+    my_side = get_chesscom_side(game, username)
+    return {
+        # The game's web address ends with its number: .../game/live/123456 -> "123456"
+        "game_id": game["url"].split("/")[-1],
+        "white": game["white"]["username"],
+        "black": game["black"]["username"],
+        "result": chesscom_result(my_side),
+        "time_class": game["time_class"],
+        # Chess.com times are in seconds; ms_to_text wants milliseconds.
+        "played_at": ms_to_text(game["end_time"] * 1000),
+        "pgn": game.get("pgn"),
+        "eco_code": get_pgn_header(game.get("pgn"), "ECO"),
+        "player_rating": my_side.get("rating"),
+    }
+
+
+def is_standard_rated_game(game):
+    """True for rated games of normal chess in bullet, blitz or rapid (what Trax shows)."""
+    return (
+        game.get("rules") == "chess"
+        and game.get("rated") is True
+        and game.get("time_class") in TIME_CONTROLS
+    )
+
+
+def fetch_chesscom_month(archive_url, username):
+    """Download one month of a player's games. Returns match dictionaries, newest first."""
+    games = get_json(archive_url)["games"]
+    matches = []
+    for game in reversed(games):  # Chess.com lists the OLDEST game of the month first
+        if is_standard_rated_game(game):
+            matches.append(convert_chesscom_game(game, username))
+    return matches
+
+
+def fetch_chesscom_games(username):
+    """Download a player's most recent finished, rated games from Chess.com.
+
+    Chess.com stores games per month, so we start with the newest month and go
+    back one month at a time until we have enough games.
+    Returns a list of match dictionaries, newest first.
+    """
+    archives = get_json(CHESSCOM_API + "/player/" + username + "/games/archives")["archives"]
+
+    matches = []
+    for archive_url in reversed(archives):  # the list is oldest month first
+        if len(matches) >= config.RECENT_GAMES_LIMIT:
+            break
+        time.sleep(config.SECONDS_BETWEEN_API_REQUESTS)  # NFR-06: be polite to Chess.com
+        matches += fetch_chesscom_month(archive_url, username)
+
+    return matches[:config.RECENT_GAMES_LIMIT]
 
 
 def fetch_stats(username, platform):
