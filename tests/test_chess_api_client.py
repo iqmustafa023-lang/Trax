@@ -40,6 +40,21 @@ LICHESS_GAME = {
 }
 
 
+# A cut-down copy of what Chess.com really sends back for /stats. This player
+# has bullet and blitz ratings but never played rapid. "tactics" is something we ignore.
+CHESSCOM_SAMPLE = {
+    "chess_bullet": {
+        "last": {"rating": 1700, "date": 1700000000},
+        "record": {"win": 80, "loss": 50, "draw": 10},
+    },
+    "chess_blitz": {
+        "last": {"rating": 1850, "date": 1700000000},
+        "record": {"win": 100, "loss": 60, "draw": 20},
+    },
+    "tactics": {"highest": {"rating": 2400}},
+}
+
+
 class FakeResponse:
     """Pretends to be the reply of a website: a status code, JSON data and plain text."""
 
@@ -179,3 +194,46 @@ def test_unfinished_games_are_skipped(monkeypatch):
 
     assert len(matches) == 1
     assert matches[0]["game_id"] == "abcd1234"
+
+
+# ---- Chess.com profile -------------------------------------------------------
+@pytest.mark.parametrize("time_control, expected", [
+    ("bullet", 1700),
+    ("blitz", 1850),
+    ("rapid", None),  # never played
+])
+def test_chesscom_rating_for_each_time_control(time_control, expected):
+    assert chess_api_client.get_chesscom_rating(CHESSCOM_SAMPLE, time_control) == expected
+
+
+def test_add_up_records_adds_every_time_control():
+    totals = chess_api_client.add_up_records(CHESSCOM_SAMPLE)
+
+    assert totals == {"win": 180, "loss": 110, "draw": 30}
+
+
+def test_add_up_records_is_all_zero_for_a_player_with_no_games():
+    totals = chess_api_client.add_up_records({})
+
+    assert totals == {"win": 0, "loss": 0, "draw": 0}
+
+
+def test_chesscom_profile_has_the_shared_profile_shape(monkeypatch):
+    def fake_get_json(url):
+        assert url == "https://api.chess.com/pub/player/alice/stats"
+        return CHESSCOM_SAMPLE
+
+    monkeypatch.setattr(chess_api_client, "get_json", fake_get_json)
+
+    profile = chess_api_client.fetch_chesscom_profile("alice")
+
+    assert profile == {
+        "username": "alice",
+        "platform": "chesscom",
+        "bullet_elo": 1700,
+        "blitz_elo": 1850,
+        "rapid_elo": None,
+        "wins": 180,
+        "losses": 110,
+        "draws": 30,
+    }

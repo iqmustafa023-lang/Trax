@@ -15,7 +15,7 @@ PROGRESS
     [x] get_response / get_json / get_json_lines    download a URL, turn failures into our errors
     [x] fetch_lichess_profile    Lichess ratings and win/loss/draw totals
     [x] fetch_lichess_games      Lichess recent games
-    [ ] fetch_chesscom_profile   TODO
+    [x] fetch_chesscom_profile   TODO
     [ ] fetch_chesscom_games     TODO
     [ ] fetch_stats              TODO (picks the platform and joins profile + games)
 """
@@ -28,6 +28,10 @@ import requests
 from app import config
 
 LICHESS_API = "https://lichess.org/api"
+CHESSCOM_API = "https://api.chess.com/pub"
+
+# The three time controls Trax shows (both websites use these names).
+TIME_CONTROLS = ["bullet", "blitz", "rapid"]
 
 # Our "name tag". Lichess asks API users to include a way to contact them.
 USER_AGENT = "Trax-CSE301-student-project (contact: iqmustafa023-lang on GitHub)"
@@ -208,6 +212,55 @@ def fetch_lichess_games(username):
         if game["status"] not in UNFINISHED_STATUSES:
             matches.append(convert_lichess_game(game, username))
     return matches
+
+
+def get_chesscom_rating(stats, time_control):
+    """Return the current rating for one time control ("bullet", "blitz", "rapid").
+
+    Chess.com calls them "chess_bullet", "chess_blitz", "chess_rapid".
+    Returns None if the player has never played that time control.
+    """
+    key = "chess_" + time_control
+    if key in stats:
+        return stats[key]["last"]["rating"]
+    return None
+
+
+def add_up_records(stats):
+    """Add the wins, losses and draws of bullet, blitz and rapid together.
+
+    Returns a dictionary like {"win": 260, "loss": 200, "draw": 40}.
+    """
+    totals = {"win": 0, "loss": 0, "draw": 0}
+    for time_control in TIME_CONTROLS:
+        # .get(name, {}) means: use an empty dictionary if that time control is missing.
+        record = stats.get("chess_" + time_control, {}).get("record", {})
+        for result in totals:
+            totals[result] += record.get(result, 0)
+    return totals
+
+
+def fetch_chesscom_profile(username):
+    """Download a Chess.com player's profile.
+
+    Returns a profile dictionary (see docs/DATA_SHAPES.md), the same shape as
+    fetch_lichess_profile gives:
+        {"username": "alice", "platform": "chesscom", "bullet_elo": 1700,
+         "blitz_elo": 1850, "rapid_elo": None, "wins": 260, "losses": 200, "draws": 40}
+    """
+    stats = get_json(CHESSCOM_API + "/player/" + username + "/stats")
+    totals = add_up_records(stats)
+
+    return {
+        "username": username,
+        "platform": "chesscom",
+        "bullet_elo": get_chesscom_rating(stats, "bullet"),
+        "blitz_elo": get_chesscom_rating(stats, "blitz"),
+        "rapid_elo": get_chesscom_rating(stats, "rapid"),
+        "wins": totals["win"],
+        "losses": totals["loss"],
+        "draws": totals["draw"],
+    }
 
 
 def fetch_stats(username, platform):
