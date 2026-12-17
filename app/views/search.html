@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="card">
+    <h1>Search a player</h1>
+    <form action="/search" method="get">
+      <input name="username" value="{{ username }}" placeholder="Username" required>
+      <select name="platform">
+        {% for p in platforms %}
+          <option value="{{ p }}" {% if p == platform %}selected{% endif %}>{{ p }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit">Search</button>
+    </form>
+  </div>
+
+  {% if error %}
+    <div class="error">{{ error }}</div>
+  {% endif %}
+
+  {% if banner %}
+    <div class="banner">{{ banner }}</div>
+  {% endif %}
+
+  {% if profile %}
+    <div class="card">
+      <h2>{{ profile.username }} <small>({{ profile.platform }})</small></h2>
+      <table>
+        <tr><th>Bullet</th><th>Blitz</th><th>Rapid</th><th>Wins</th><th>Losses</th><th>Draws</th></tr>
+        <tr>
+          <td>{{ profile.bullet_elo if profile.bullet_elo is not none else "-" }}</td>
+          <td>{{ profile.blitz_elo if profile.blitz_elo is not none else "-" }}</td>
+          <td>{{ profile.rapid_elo if profile.rapid_elo is not none else "-" }}</td>
+          <td>{{ profile.wins }}</td>
+          <td>{{ profile.losses }}</td>
+          <td>{{ profile.draws }}</td>
+        </tr>
+      </table>
+      <p>
+        <a href="/trends?username={{ profile.username }}&platform={{ profile.platform }}">Rating trend</a>
+        |
+        <a href="/search?username={{ profile.username }}&platform={{ profile.platform }}&refresh=1">Refresh</a>
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Recent games</h2>
+      {% if matches %}
+        <table>
+          <tr><th>Date</th><th>Opponent</th><th>Type</th><th>Result</th><th>Opening</th><th></th></tr>
+          {% for m in matches %}
+            <tr>
+              <td>{{ m.played_at[:10] }}</td>
+              <td>{{ m.black if m.white|lower == profile.username else m.white }}</td>
+              <td>{{ m.time_class }}</td>
+              <td>{{ m.result }}</td>
+              <td>{{ m.eco_code or "-" }}</td>
+              <td><a href="/analyze/{{ m.id }}">Analyse</a></td>
+            </tr>
+          {% endfor %}
+        </table>
+      {% else %}
+        <p>No recent rated games found.</p>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endblock %}

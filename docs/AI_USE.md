@@ -26,4 +26,8 @@ This log feeds the AI-use note at the end of the report's References.
 
 | 2026-12-17 | Claude | Wrote the shared setup (session middleware, menu bar and styles, config values, home page search form); I typed the config/main edits, pasted the two templates and ran the tests | app/config.py, app/main.py, requirements.txt, app/views/base.html, app/views/home.html | Mustafa M. |
 
+<<<<<<< HEAD
+| 2026-12-17 | Claude | Wrote the /search controller (edit blocks I typed), search.html and test_tracker_controller.py (pasted); I ran the tests once the data layer was merged and can explain them | app/controllers/tracker_controller.py, app/views/search.html, tests/test_tracker_controller.py | Mustafa M. |
+=======
   | 2026-12-17 | Claude | Claude wrote match_record.py, sync_job.py and their tests; I verified them, ran pytest and flake8 | app/models/match_record.py, app/models/sync_job.py, tests/test_match_record.py, tests/test_sync_job.py | Mustafa H. |
+>>>>>>> main
