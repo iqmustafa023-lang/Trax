@@ -17,7 +17,7 @@ PROGRESS
     [x] fetch_lichess_games      Lichess recent games
     [x] fetch_chesscom_profile   Chess.com ratings and win/loss/draw totals
     [x] fetch_chesscom_games     Chess.com recent games
-    [ ] fetch_stats              TODO (picks the platform and joins profile + games)
+    [x] fetch_stats              picks the platform and joins profile + games
 """
 
 import json
@@ -367,4 +367,17 @@ def fetch_stats(username, platform):
     Raise PlayerNotFoundError if the player does not exist.
     Raise ApiUnavailableError on timeout / rate limit / network error.
     """
-    raise NotImplementedError("TODO (Mustafa M.): write fetch_stats")
+
+    if platform not in config.SUPPORTED_PLATFORMS:
+        raise ValueError("Unsupported platform: " + str(platform))
+
+    if platform == "lichess":
+        profile = fetch_lichess_profile(username)
+        time.sleep(config.SECONDS_BETWEEN_API_REQUESTS)  # be polite to the website
+        matches = fetch_lichess_games(username)
+    else:
+        profile = fetch_chesscom_profile(username)
+        time.sleep(config.SECONDS_BETWEEN_API_REQUESTS)
+        matches = fetch_chesscom_games(username)
+
+    return {"profile": profile, "matches": matches}

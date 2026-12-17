@@ -343,3 +343,28 @@ def test_chesscom_player_with_no_archives_has_no_games(monkeypatch):
     monkeypatch.setattr(chess_api_client, "get_json", fake_get_json)
 
     assert chess_api_client.fetch_chesscom_games("alice") == []
+
+
+def test_fetch_stats_lichess_joins_profile_and_games(monkeypatch):
+    monkeypatch.setattr(config, "SECONDS_BETWEEN_API_REQUESTS", 0)
+    monkeypatch.setattr(chess_api_client, "fetch_lichess_profile", lambda u: {"p": u})
+    monkeypatch.setattr(chess_api_client, "fetch_lichess_games", lambda u: [{"g": 1}])
+
+    assert chess_api_client.fetch_stats("alice", "lichess") == {
+        "profile": {"p": "alice"}, "matches": [{"g": 1}]
+    }
+
+
+def test_fetch_stats_chesscom_uses_chesscom_functions(monkeypatch):
+    monkeypatch.setattr(config, "SECONDS_BETWEEN_API_REQUESTS", 0)
+    monkeypatch.setattr(chess_api_client, "fetch_chesscom_profile", lambda u: {"p": u})
+    monkeypatch.setattr(chess_api_client, "fetch_chesscom_games", lambda u: [])
+
+    result = chess_api_client.fetch_stats("hikaru", "chesscom")
+
+    assert result == {"profile": {"p": "hikaru"}, "matches": []}
+
+
+def test_fetch_stats_unknown_platform_raises():
+    with pytest.raises(ValueError):
+        chess_api_client.fetch_stats("alice", "myspace")
