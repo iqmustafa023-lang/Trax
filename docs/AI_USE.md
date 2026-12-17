@@ -53,3 +53,5 @@ This log feeds the AI-use note at the end of the report's References.
 | 2026-12-17 | Claude | Claude wrote the extra tests for match_record.py; I verified and tested them, ran pytest and flake8 | tests/test_match_record_extra.py | Mustafa M. |
 
 | 2026-12-17 | Claude | Claude wrote the extra tests for user_account.py; I verified and tested them, ran pytest and flake8 | tests/test_user_account_extra.py | Mohammed Ali |
+
+| 2026-12-17 | Claude | Claude wrote the end-to-end test (register, link a handle, search, trends, analyse) with only the website downloads faked; I verified and tested them, ran pytest and flake8| tests/test_end_to_end.py | Mustafa M. |
