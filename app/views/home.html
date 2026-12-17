@@ -4,6 +4,13 @@
   <div class="card">
     <h1>Trax</h1>
     <p>Chess analytics and performance tracker for Chess.com and Lichess.</p>
-    <p>The app is running. Pages are added by the team, story by story.</p>
+    <form action="/search" method="get">
+      <input name="username" placeholder="Player name" required>
+      <select name="platform">
+        <option value="lichess">Lichess</option>
+        <option value="chesscom">Chess.com</option>
+      </select>
+      <button type="submit">Search</button>
+    </form>
   </div>
 {% endblock %}

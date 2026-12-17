@@ -7,18 +7,42 @@
   <style>
     body { font-family: Arial, sans-serif; background: #1b1f2a; color: #e8eaf0;
            margin: 0; }
-    header { background: #11141c; padding: 16px 24px; }
-    header a { color: #e8eaf0; text-decoration: none; font-weight: bold;
-               margin-right: 20px; }
+    header { background: #11141c; padding: 16px 24px; display: flex;
+             flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+    header a { color: #e8eaf0; text-decoration: none; font-weight: bold; }
+    header .right { margin-left: auto; }
     main { max-width: 900px; margin: 24px auto; padding: 0 24px; }
+    a { color: #7fb4ff; }
     .card { background: #262b38; border-radius: 8px; padding: 16px;
             margin-bottom: 16px; }
-    .banner { background: #5a4a14; padding: 8px 12px; border-radius: 6px; }
+    .banner { background: #5a4a14; padding: 8px 12px; border-radius: 6px;
+              margin-bottom: 16px; }
+    .error { background: #5a1f1f; padding: 8px 12px; border-radius: 6px;
+             margin-bottom: 16px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #3a4152; }
+    input, select, button { padding: 8px; margin: 4px 4px 4px 0; border-radius: 6px;
+                            border: 1px solid #3a4152; background: #1b1f2a;
+                            color: #e8eaf0; }
+    button { background: #3b6fd4; border: none; cursor: pointer; }
+    label { display: block; margin-top: 8px; }
   </style>
 </head>
 <body>
   <header>
     <a href="/">Trax</a>
+    <a href="/search">Search</a>
+    <a href="/compare">Compare</a>
+    <a href="/trends">Trends</a>
+    <span class="right">
+      {% if request.session.get("email") %}
+        <a href="/handles">{{ request.session.get("email") }}</a>
+        <a href="/logout">Log out</a>
+      {% else %}
+        <a href="/login">Log in</a>
+        <a href="/register">Register</a>
+      {% endif %}
+    </span>
   </header>
   <main>
     {% block content %}{% endblock %}

@@ -4,6 +4,8 @@ Every "magic number" lives here with a name and a comment, so nobody has to
 guess what a 14 or a 5 means when they read the code.
 """
 
+import os
+
 # --- Database ---------------------------------------------------------------
 DB_PATH = "trax.db"
 
@@ -31,3 +33,10 @@ STALE_AFTER_HOURS = 24
 # --- Display ----------------------------------------------------------------
 # How many recent games the dashboard shows.
 RECENT_GAMES_LIMIT = 20
+# How many saved games the trends page may use.
+TRENDS_MATCH_LIMIT = 100
+
+# --- Login sessions (US-08) -------------------------------------------------
+# The key that signs the login cookie. On a real server, set the environment
+# variable TRAX_SECRET_KEY instead of using this development value.
+SECRET_KEY = os.environ.get("TRAX_SECRET_KEY", "dev-only-secret-change-me")
