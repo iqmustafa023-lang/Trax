@@ -23,3 +23,5 @@ This log feeds the AI-use note at the end of the report's References.
 | 2026-12-17 | Claude | Wrote the Chess.com games functions (get_pgn_header, get_chesscom_side, chesscom_result, convert_chesscom_game, is_standard_rated_game, fetch_chesscom_month, fetch_chesscom_games) and their tests; Mustafa M. typed the edits in from Claude's instructions, fixed the style problems flake8 reported, ran pytest and flake8, ran a real check against the Chess.com API (hikaru, 20 games), and explained how the functions work | app/services/chess_api_client.py, tests/test_chess_api_client.py | Mustafa M. |
 
 | 2026-12-17 | Claude | Wrote fetch_stats and its 3 tests as edit blocks; I typed them, fixed the indentation and flake8 warnings myself, ran the tests and can explain them | app/services/chess_api_client.py, tests/test_chess_api_client.py | Mustafa M. |
+
+| 2026-12-17 | Claude | Wrote the shared setup (session middleware, menu bar and styles, config values, home page search form); I typed the config/main edits, pasted the two templates and ran the tests | app/config.py, app/main.py, requirements.txt, app/views/base.html, app/views/home.html | Mustafa M. |
