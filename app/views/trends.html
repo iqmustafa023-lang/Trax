@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="card">
+    <h1>Rating trends</h1>
+    <form action="/trends" method="get">
+      <input name="username" placeholder="Player name" value="{{ username }}" required>
+      <select name="platform">
+        <option value="lichess" {% if platform == "lichess" %}selected{% endif %}>Lichess</option>
+        <option value="chesscom" {% if platform == "chesscom" %}selected{% endif %}>Chess.com</option>
+      </select>
+      <select name="time_class">
+        {% for name in time_classes %}
+          <option value="{{ name }}" {% if time_class == name %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit">Show</button>
+    </form>
+  </div>
+
+  {% if error %}
+    <div class="error">{{ error }} <a href="/search">Go to search</a></div>
+  {% endif %}
+
+  {% if points %}
+    <div class="card">
+      <canvas id="chart" height="120"></canvas>
+    </div>
+    <div class="card">
+      <table>
+        <tr><th>Date</th><th>Rating</th></tr>
+        {% for point in points %}
+          <tr><td>{{ point.date }}</td><td>{{ point.rating }}</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+      // The table above is the fallback if this chart library cannot load.
+      var dates = {{ points | map(attribute="date") | list | tojson }};
+      var ratings = {{ points | map(attribute="rating") | list | tojson }};
+      if (window.Chart) {
+        new Chart(document.getElementById("chart"), {
+          type: "line",
+          data: { labels: dates, datasets: [{ label: "Rating", data: ratings }] }
+        });
+      }
+    </script>
+  {% endif %}
+{% endblock %}

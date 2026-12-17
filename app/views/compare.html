@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="card">
+    <h1>Compare players</h1>
+    <form action="/compare" method="get">
+      <input name="user_a" placeholder="First player" value="{{ user_a }}" required>
+      <input name="user_b" placeholder="Second player" value="{{ user_b }}" required>
+      <select name="platform">
+        <option value="lichess" {% if platform == "lichess" %}selected{% endif %}>Lichess</option>
+        <option value="chesscom" {% if platform == "chesscom" %}selected{% endif %}>Chess.com</option>
+      </select>
+      <button type="submit">Compare</button>
+    </form>
+  </div>
+
+  {% if error %}
+    <div class="error">{{ error }} <a href="/search">Go to search</a></div>
+  {% endif %}
+
+  {% if rows %}
+    <div class="card">
+      <table>
+        <tr><th>Stat</th><th>{{ name_a }}</th><th>{{ name_b }}</th></tr>
+        {% for row in rows %}
+          <tr>
+            <td>{{ row.stat }}</td>
+            <td>{{ row.a if row.a is not none else "-" }}</td>
+            <td>{{ row.b if row.b is not none else "-" }}</td>
+          </tr>
+        {% endfor %}
+      </table>
+    </div>
+  {% endif %}
+{% endblock %}
