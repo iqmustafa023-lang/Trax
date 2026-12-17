@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="card">
+    <h1>Game analysis</h1>
+    {% if match %}
+      <p>
+        {{ match.white }} vs {{ match.black }} ({{ match.time_class }},
+        {{ match.played_at[:10] }}) - result for {{ match.username }}: <b>{{ match.result }}</b>
+      </p>
+    {% endif %}
+  </div>
+
+  {% if error %}
+    <div class="error">{{ error }}</div>
+  {% endif %}
+
+  {% if analysis %}
+    <div class="card">
+      <table>
+        <tr><td>Accuracy</td><td>{{ analysis.accuracy_pct }}%</td></tr>
+        <tr><td>Blunders</td><td>{{ analysis.blunders }}</td></tr>
+      </table>
+      {% if from_cache %}
+        <p>Loaded from the saved analysis.</p>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {% if match %}
+    <p><a href="/search?username={{ match.username }}&platform={{ match.platform }}">Back to {{ match.username }}</a></p>
+  {% endif %}
+{% endblock %}
