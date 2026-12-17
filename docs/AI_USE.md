@@ -47,3 +47,5 @@ This log feeds the AI-use note at the end of the report's References.
 | 2026-12-17 | Claude | Claude wrote the compare and trends page templates for US-03 and US-04; I verified and tested and can explain how they show the data | app/views/compare.html, app/views/trends.html | Hassan |
 
 | 2026-12-17 | Claude | Claude wrote compare_controller.py (win rate, comparison table, rating points, the /compare and /trends routes) and its tests for US-03 and US-04; I verified and tested them, ran pytest and flake8 | app/controllers/compare_controller.py, tests/test_compare_controller.py | Hassan |
+
+| 2026-12-17 | Claude | Claude wrote the extra tests for sync_job.py; I verified and tested them, ran pytest and flake8 | tests/test_sync_job_extra.py | Hassan |
