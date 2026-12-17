@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="card">
+    <h1>My chess handles</h1>
+    {% if error %}
+      <div class="error">{{ error }}</div>
+    {% endif %}
+
+    {% if handles %}
+      <table>
+        <tr><th>Platform</th><th>Username</th><th></th></tr>
+        {% for handle in handles %}
+          <tr>
+            <td>{{ handle.platform }}</td>
+            <td><a href="/search?username={{ handle.username }}&platform={{ handle.platform }}">{{ handle.username }}</a></td>
+            <td>
+              <form action="/handles/remove" method="post">
+                <input type="hidden" name="platform" value="{{ handle.platform }}">
+                <input type="hidden" name="username" value="{{ handle.username }}">
+                <button type="submit">Remove</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </table>
+    {% else %}
+      <p>You have not linked any handle yet.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Link a handle</h2>
+    <form action="/handles/add" method="post">
+      <select name="platform">
+        {% for platform in platforms %}
+          <option value="{{ platform }}">{{ platform }}</option>
+        {% endfor %}
+      </select>
+      <input name="username" placeholder="Username" required>
+      <button type="submit">Link</button>
+    </form>
+  </div>
+{% endblock %}
