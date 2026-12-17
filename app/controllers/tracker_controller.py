@@ -80,6 +80,9 @@ def search(request: Request, username: str = "", platform: str = "lichess", refr
     """Search a player (US-01). Uses saved data when it is fresh."""
     username = username.strip().lower()
 
+    if "username" not in request.query_params:  # first visit (menu link): just the form
+        return render_search(request, "", platform)
+
     if username == "":
         return render_search(request, username, platform, 400, error="Please type a username.")
     if platform not in config.SUPPORTED_PLATFORMS:

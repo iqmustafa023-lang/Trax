@@ -142,3 +142,11 @@ def test_successful_sync_is_recorded_as_completed_job(client, monkeypatch):
 def test_search_empty_username_or_bad_platform_is_rejected(client):
     assert client.get("/search?username=&platform=lichess").status_code == 400
     assert client.get("/search?username=alice&platform=myspace").status_code == 400
+
+
+def test_search_page_without_any_parameters_just_shows_the_form(client):
+    response = client.get("/search")
+
+    assert response.status_code == 200
+    assert "Search a player" in response.text
+    assert "Please type a username" not in response.text
