@@ -37,3 +37,5 @@ This log feeds the AI-use note at the end of the report's References.
 | 2026-12-17 | Claude | Claude wrote analysis_controller.py, analysis.html and test_analysis_controller.py for the Stockfish analysis story (US-02); I verified and tested them, ran pytest and flake8 then merged them(fixed missing end-of-file newlines in six files) | app/controllers/analysis_controller.py, app/views/analysis.html, tests/test_analysis_controller.py | Mohammed Ali|
 
 | 2026-12-17 | Claude | Claude wrote stockfish_engine.py, game_analysis.py and their tests for the Stockfish analysis story (US-02); I tested and verified them, ran pytest and flake8 | app/services/stockfish_engine.py, app/models/game_analysis.py, tests/test_stockfish_engine.py, tests/test_game_analysis.py | Mohammed Ali |
+
+| 2026-12-17 | Claude | Claude wrote user_account.py (accounts, password hashing, linked handles) and its tests for US-08 and US-06; I verified and tested them, ran pytest and flake8 and can explain the functions | app/models/user_account.py, tests/test_user_account.py | Nahel |
